@@ -1,0 +1,95 @@
+== The cn1 test Command
+
+Use `cn1 test` to run Codename One unit tests.  This will run unit tests on multiple Codename One projects as a single batch.  It will look for a file named "tests.xml" in current working directory to direct which projects should be tested.
+
+=== Prerequisites
+
+Make sure you have the latest codenameone-cli installed:
+
+[source,bash]
+----
+$ sudo npm install -g codenameone-cli
+----
+
+Next, create an empty directory that we'll use as our workspace.
+
+[source,bash]
+----
+$ mkdir unit-tests
+----
+
+For the next steps, we'll assume that you have a Codename One project that contains unit tests. For instructions on creating unit tests for Codename One see https://www.codenameone.com/blog/test-it.html[this blog post] or the https://www.codenameone.com/javadoc/com/codename1/testing/package-summary.html[javadocs for the testing package].
+
+**Creating the tests.xml file**
+
+Create a blank file inside our "unit-tests" directory named "tests.xml", with the following contents:
+
+[source,xml]
+----
+<?xml version="1.0" ?>
+<tests>
+  <test path="/path/to/MyProject" />
+</tests>
+----
+
+=== Running Tests
+
+[source,bash]
+----
+$ cd unit-tests
+$ cn1 test
+----
+
+This will run all of the tests listed in the tests.xml file.
+
+== tests.xml Syntax
+
+The tests.xml file should be a valid XML document where the root tag is `<tests>`, and there is a child `<test>` tag for each test that should be run.
+
+=== `<test>` Tag Attributes
+
+. `path` - The path to the project that contains the unit tests.
+. `repo` - The URL to a github repository.  This is optional, and will allow the test to be updated when running `cn1 test --update`.
+
+== Running A Single Test
+
+`cn1 test` will run all tests listed in the tests.xml file.  You can also list specific tests that you want to run as additional commandline parameters.  E.g. `cn1 test MyProject MyOtherProject`.  Note that the test names should only be the folder name for the project, and should not be the complete path.
+
+== Running Tests Matching Pattern
+
+You can use an asterisk '*' at the beginning or end of a project name in the test list to match test names beginning or ending with a pattern.  E.g. `cn1 test core-*` will run all tests whose name starts with "core-".
+
+== Command-line Options
+
+.Table Command-line options
+|===
+|Flag |Description 
+
+|-v, --verbose
+|Verbose output mode
+
+|-e, --errors
+|Show verbose error reporting on failure
+
+|-s, --stopOnFailure
+|Stop on first failed test
+
+|-u, --update
+|Instead of running tests, clone/update them from their github repository using the "repo" attribute.
+|===
+
+== Updating Tests from GitHub
+
+You can specify a GitHub repository for a test using the "repo" attribute in the `<test>` tag.  Then you can run `cn1 test --update` to automatically clone or update the test from GitHub.  Can make it easier to maintain a large distributed test suite spanning multiple projects.
+
+
+== Running Against Specific Versions Codename One
+
+By default, tests will be run against whatever version of libraries each project has bundled.  If you wish to run against a specific version of Codename One there are 3 ways:
+
+1. Place the desired `JavaSE.jar`, `CodenameOne.jar`, and `CLDC11.jar` files in the current working directory.  These versions will be used for the test instead of the bundled version of each project.
+2. Add the `cn1Jar`, `seJar`, and `cldcJar` attributes to the `<tests>` tag in your tests.xml file to specify the path to specific versions of CodenameOne.jar, JavaSE.jar, and CLDC11.jar files respectively.  This will cause these jars to be copied into the current working directory so that the process described in option 1 above will be used to override the jars in the individual projects.
+3. Add the `--cn1Jar=/path/to/CodenameOne.jar`, `--seJar=/path/to/JavaSE.jar`, and `--cldcJar=/path/to/CLDC11.jar` command line options.
+4. Add the `cn1Sources` attribute to the `<tests>` tag in the tests.xml file to specify the path to the codename One sources.  This should point to the directory that corresponds to the Codename One Github repository (e.g. it should contain subdirectories named "CodenameOne", "Ports", etc..).
+5. Add the `--cn1Sources=/path/to/codenameone` command line option.
+
