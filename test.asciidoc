@@ -46,6 +46,13 @@ This will run all of the tests listed in the tests.xml file.
 
 The tests.xml file should be a valid XML document where the root tag is `<tests>`, and there is a child `<test>` tag for each test that should be run.
 
+=== `<tests>` Tag Attributes
+
+. `cn1Jar` - The path to a specific version of CodenameOne.jar that should be used for running the tests.
+. `seJar` - The path to a specific version of JavaSE.jar that should be used for running the tests.
+. `cldcJar` - The path to a specific version of CLDC11.jar that should be used for running the tests.
+. `cn1Sources` - The path to the Codename One sources that should be used to build CodenameOne.jar, JavaSE.jar, and CLDC11.jar which will be used for running the tests.  If any of `cn1Jar`, `seJar`, or `cldcJar` attributes are provided, these will override the version that is built from the `cn1Sources` attribute.
+
 === `<test>` Tag Attributes
 
 . `path` - The path to the project that contains the unit tests.
@@ -76,6 +83,15 @@ You can use an asterisk '*' at the beginning or end of a project name in the tes
 
 |-u, --update
 |Instead of running tests, clone/update them from their github repository using the "repo" attribute.
+
+|--cn1Jar=/path/to/CodenameOne.jar
+|Path to version of CodenameOne.jar that should be used for running the tests.
+
+|--seJar=/path/to/JavaSE.jar
+|Path to version of JavaSE.jar that should be used for running the tests.
+
+|--cldcJar=/path/to/CLDC11.jar
+|Path to version of CLDC11.jar that should be used for running the tests.
 |===
 
 == Updating Tests from GitHub
