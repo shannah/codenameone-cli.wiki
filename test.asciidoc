@@ -70,7 +70,7 @@ You can use an asterisk '*' at the beginning or end of a project name in the tes
 
 .Table Command-line options
 |===
-|Flag |Description 
+|Flag |Description
 
 |-v, --verbose
 |Verbose output mode
@@ -92,6 +92,21 @@ You can use an asterisk '*' at the beginning or end of a project name in the tes
 
 |-cldcJar /path/to/CLDC11.jar
 |Path to version of CLDC11.jar that should be used for running the tests.
+
+|-t, --target [target]
+|Optional target platform for tests.  Currently only "android" supported.  Must have android tools installed local machine.
+
+|-d, --device [deviceName]
+|If you are running tests on android (i.e. `-t android`), and `adb devices -l` lists more than one currently accessible device, then you should specify the device name with this flag.
+
+|-Dkeystore=/path/to/keystore.ks
+|The keystore for signing APKs.  Only used with `-t android` flag.  If omitted, it will default to a file in the current working directory named Keychain.ks.
+
+|-DkeystoreAlias [alias]
+|The keystore alias for signing APKs.  Only used with `-t android` flag and `Dkeystore` property.  If omitted, the default value is "codenameone".
+
+|-DkeystorePassword [password]
+|Password for the keystore.  Only used with `t android` flag.  If omitted, the default value is "password".
 |===
 
 == Updating Tests from GitHub
@@ -109,3 +124,57 @@ By default, tests will be run against whatever version of libraries each project
 4. Add the `cn1Sources` attribute to the `<tests>` tag in the tests.xml file to specify the path to the codename One sources.  This should point to the directory that corresponds to the Codename One Github repository (e.g. it should contain subdirectories named "CodenameOne", "Ports", etc..).
 5. Add the `-cn1Sources /path/to/codenameone` command line option.
 
+== Running on Device
+
+NOTE: Running tests on device requires the Codename One automated build feature which is available to enterprise clients only.
+
+By default, tests are run on the local machine using the JavaSE port of Codename One.  If you have an enterprise Codename One account, you can also run tests on device.  When running tests on device, the test suite will send the tests to the cloud build server to be built, and then run the result on a device (or emulator) attached to your local machine.  This feature is still under development.  Currently (Nov. 2, 2018) only Android is supported.
+
+=== Running on Android
+
+**Prerequisites**
+
+The computer on which you are running the tests must have https://developer.android.com/studio/command-line/adb.html[adb] on your environment's PATH.  The `adb` command is part  https://developer.android.com/studio/releases/platform-tools.html[platform-tools].  There are 3 ways to install adb if you don't have it:
+
+1. Download https://developer.android.com/studio/releases/platform-tools.html[platform-tools] directly.
+2. Use Android Studio's https://developer.android.com/studio/intro/update.html#sdk-manager[SDK Manager] to install "platform-tools".  (Assuming you have Android Studio installed)
+3. Use the https://developer.android.com/studio/command-line/sdkmanager.html[sdkmanager] command-line tool to install "platform-tools".  (Assuming you have the https://developer.android.com/studio/index.html#downloads[Android command-line tools] installed).
+
+NOTE: The following instructions will for both "real" devices and for emulators, as long as the emulator is running.  For instructions on creating, managing, and starting Android emulators, see https://developer.android.com/studio/run/managing-avds.html[the android documentation on managing AVDs].
+
+**Running Tests on Android**
+
+.Run tests on connected Android device, using Keychain.ks (in CWD) with default alias "codenameone", and default password "password".
+[source,bash]
+----
+$ cn1 test -t android
+----
+
+NOTE: The above command will work fine if `adb devices -l` lists only a single device currently.  That will be true only if there is one device connected to the computer, and no emulators are currently running - or - if no devices are connected, and a single emulator is running.  If there are multiple devices connected (or running), then you need to use the `-d` flag to specify the device name you wish to run the tests on.
+
+.Specifying the device name using the `-d` flag.
+[source,bash]
+----
+$ cn1 test -t android -d emulator-5554
+----
+
+**Signing**
+
+When building for Android, you specify a keystore to be used to sign the APK.  By default it will look for a keystore named "Keychain.ks" in the current working directory (i.e. the same directory where you run the `cn1 test` command), with alias "codenameone" and password "password".  You can download such a keychain https://github.com/shannah/cn1-unit-tests/blob/master/Keychain.ks[here].
+
+If you want to use an alternate keychain, then you can specify them as follows:
+
+.Specifying keychain explicitly
+[source,bash]
+----
+$ cn1 test -t android \
+    -Dkeystore=/path/to/mykeychain.ks \
+    -DkeystorePassword=mypassword \
+    -DkeystoreAlias=myalias
+----
+
+.Building against Codename One sources
+[source,bash]
+----
+$ cn1 tests -t android -cn1Sources /path/to/CodenameOne
+----
